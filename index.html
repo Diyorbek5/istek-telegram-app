@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MangaShop — Telegram Mini App</title>
+  <meta name="description" content="Manga kitoblar do'koni — buyurtma, loyalty, aksiyalar">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <h1>🍥 MangaShop</h1>
+  <div class="header-icons">
+    <button onclick="showPage('catalog')" title="Qidiruv">🔍</button>
+    <button onclick="showPage('cart')" title="Savat" id="cartHeaderBtn">🛒<span class="badge" id="cartBadge" style="display:none">0</span></button>
+  </div>
+</header>
+
+<!-- ========== HOME PAGE ========== -->
+<div class="page active" id="page-home">
+  <!-- Banner -->
+  <div class="banner-slider">
+    <div class="banner-track" id="bannerTrack">
+      <div class="banner-slide">
+        <img src="assets/images/banner1.png" alt="Mega Sale">
+        <div class="banner-overlay"><h2>🔥 MEGA CHEGIRMA</h2><p>Barcha mangalarga 30% gacha chegirma!</p></div>
+      </div>
+      <div class="banner-slide">
+        <img src="assets/images/banner2.png" alt="Yangi Kolleksiya">
+        <div class="banner-overlay"><h2>✨ YANGI KOLLEKSIYA</h2><p>2026 yilning eng sara mangalari!</p></div>
+      </div>
+    </div>
+    <div class="banner-dots" id="bannerDots"><span class="active"></span><span></span></div>
+  </div>
+
+  <!-- Categories -->
+  <div class="section">
+    <div class="section-header"><h3>Kategoriyalar</h3><a href="#" onclick="showPage('catalog');return false">Barchasi →</a></div>
+    <div class="categories">
+      <div class="cat-item" onclick="filterCatalog('Shonen')"><div class="cat-icon">⚔️</div><span>Shonen</span></div>
+      <div class="cat-item" onclick="filterCatalog('Shojo')"><div class="cat-icon">🌸</div><span>Shojo</span></div>
+      <div class="cat-item" onclick="filterCatalog('Seinen')"><div class="cat-icon">🔥</div><span>Seinen</span></div>
+      <div class="cat-item" onclick="filterCatalog('Mecha')"><div class="cat-icon">🤖</div><span>Mecha</span></div>
+      <div class="cat-item" onclick="filterCatalog('Isekai')"><div class="cat-icon">🌀</div><span>Isekai</span></div>
+      <div class="cat-item" onclick="filterCatalog('Horror')"><div class="cat-icon">👻</div><span>Horror</span></div>
+    </div>
+  </div>
+
+  <!-- Trending -->
+  <div class="section">
+    <div class="section-header"><h3>🔥 Trendda</h3><a href="#" onclick="showPage('catalog');return false">Barchasi →</a></div>
+    <div class="h-scroll" id="trendingScroll"></div>
+  </div>
+
+  <!-- Promo -->
+  <div class="section">
+    <div class="section-header"><h3>🎁 Aksiyalar</h3></div>
+    <div class="promo-card">
+      <div class="promo-icon">🎉</div>
+      <div>
+        <h4>Birinchi buyurtmaga 15% chegirma</h4>
+        <p>Yangi mijozlar uchun maxsus taklif</p>
+        <span class="promo-code">MANGA15</span>
+      </div>
+    </div>
+    <div class="promo-card">
+      <div class="promo-icon">💎</div>
+      <div>
+        <h4>3 ta oling — 1 tasi bepul!</h4>
+        <p>Barcha Shonen kategoriyasi uchun</p>
+        <span class="promo-code">BUY3GET1</span>
+      </div>
+    </div>
+    <div class="promo-card">
+      <div class="promo-icon">🏆</div>
+      <div>
+        <h4>Gold a'zolarga 2x ball</h4>
+        <p>Loyalty ballari ikki baravar ko'payadi</p>
+        <span class="promo-code">GOLD2X</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular -->
+  <div class="section">
+    <div class="section-header"><h3>📚 Mashhur Mangalar</h3><a href="#" onclick="showPage('catalog');return false">Barchasi →</a></div>
+    <div class="product-grid" id="popularGrid"></div>
+  </div>
+</div>
+
+<!-- ========== CATALOG PAGE ========== -->
+<div class="page" id="page-catalog">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Manga qidirish..." oninput="searchProducts()">
+  </div>
+  <div class="filter-chips" id="filterChips">
+    <span class="chip active" onclick="filterCatalog('all')">Barchasi</span>
+    <span class="chip" onclick="filterCatalog('Shonen')">Shonen</span>
+    <span class="chip" onclick="filterCatalog('Shojo')">Shojo</span>
+    <span class="chip" onclick="filterCatalog('Seinen')">Seinen</span>
+    <span class="chip" onclick="filterCatalog('Mecha')">Mecha</span>
+    <span class="chip" onclick="filterCatalog('Isekai')">Isekai</span>
+    <span class="chip" onclick="filterCatalog('Horror')">Horror</span>
+  </div>
+  <div class="product-grid" id="catalogGrid"></div>
+</div>
+
+<!-- ========== CART PAGE ========== -->
+<div class="page" id="page-cart">
+  <h2 style="font-family:Outfit;font-size:22px;font-weight:700;margin-bottom:16px">🛒 Savat</h2>
+  <div id="cartItems"></div>
+  <div id="cartSummaryBlock" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input class="form-input" id="promoInput" placeholder="Promo kod kiriting..." style="flex:1">
+      <button onclick="applyPromo()" style="padding:12px 20px;border:none;border-radius:12px;background:var(--gradient);color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap">Qo'llash</button>
+    </div>
+    <div id="promoApplied" style="display:none;padding:10px 14px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:10px;margin-bottom:12px;font-size:13px;color:#34d399"></div>
+    <div class="cart-summary">
+      <div class="cart-row"><span>Jami:</span><span id="cartSubtotal">0 so'm</span></div>
+      <div class="cart-row"><span>Yetkazish:</span><span id="cartShipping">15,000 so'm</span></div>
+      <div class="cart-row"><span>Promo chegirma:</span><span id="cartPromo" style="color:#34d399">-0 so'm</span></div>
+      <div class="cart-row"><span>Loyalty chegirma:</span><span id="cartLoyalty" style="color:#34d399">-0 so'm</span></div>
+      <div class="cart-row total"><span>Umumiy:</span><span id="cartTotal">0 so'm</span></div>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">💳 Buyurtma berish</button>
+  </div>
+  <div class="empty-state" id="cartEmpty" style="display:none">
+    <div class="empty-icon">🛒</div>
+    <h3>Savat bo'sh</h3>
+    <p>Yoqtirgan mangalaringizni qo'shing!</p>
+  </div>
+</div>
+
+<!-- ========== LOYALTY PAGE ========== -->
+<div class="page" id="page-loyalty">
+  <div class="loyalty-card">
+    <div class="level" id="loyaltyLevel">BRONZE A'ZO</div>
+    <div class="points" id="loyaltyPoints">1,250</div>
+    <div class="points-label">loyalty ball</div>
+    <div class="progress-bar"><div class="progress-fill" id="loyaltyProgress" style="width:25%"></div></div>
+    <p style="font-size:11px;opacity:0.6;margin-top:8px">Keyingi daraja: Silver (2,500 ball)</p>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><h3>🏅 Darajalar</h3></div>
+    <div class="level-grid">
+      <div class="level-item current">
+        <div class="level-icon">🥉</div>
+        <div class="level-name">Bronze</div>
+        <div class="level-cashback">3% cashback</div>
+      </div>
+      <div class="level-item">
+        <div class="level-icon">🥈</div>
+        <div class="level-name">Silver</div>
+        <div class="level-cashback">5% cashback</div>
+      </div>
+      <div class="level-item">
+        <div class="level-icon">🥇</div>
+        <div class="level-name">Gold</div>
+        <div class="level-cashback">8% cashback</div>
+      </div>
+      <div class="level-item">
+        <div class="level-icon">💎</div>
+        <div class="level-name">Platinum</div>
+        <div class="level-cashback">12% cashback</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><h3>🎁 Sovg'alar</h3></div>
+    <div class="reward-list">
+      <div class="reward-item"><div class="reward-icon">🎫</div><div class="reward-info"><h4>10% chegirma kuponi</h4><p>Istalgan manga uchun</p></div><button class="reward-claim" onclick="claimReward(500,'10% chegirma kuponi')">500 ball</button></div>
+      <div class="reward-item"><div class="reward-icon">🚚</div><div class="reward-info"><h4>Bepul yetkazish</h4><p>Bitta buyurtma uchun</p></div><button class="reward-claim" onclick="claimReward(300,'Bepul yetkazish')">300 ball</button></div>
+      <div class="reward-item"><div class="reward-icon">📦</div><div class="reward-info"><h4>Mystery Box</h4><p>Tasodifiy manga sovg'a</p></div><button class="reward-claim" onclick="claimReward(1000,'Mystery Box')">1,000 ball</button></div>
+      <div class="reward-item"><div class="reward-icon">⭐</div><div class="reward-info"><h4>Limited Edition poster</h4><p>Eksklyuziv anime poster</p></div><button class="reward-claim" onclick="claimReward(2000,'Limited Edition poster')" disabled>2,000 ball</button></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><h3>📊 Ball tarixi</h3></div>
+    <div class="reward-list">
+      <div class="reward-item"><div class="reward-icon">🛒</div><div class="reward-info"><h4>Xarid uchun</h4><p>10-may, 2026</p></div><span class="reward-pts" style="color:#10b981">+150</span></div>
+      <div class="reward-item"><div class="reward-icon">🎫</div><div class="reward-info"><h4>Kupon ishlatildi</h4><p>8-may, 2026</p></div><span class="reward-pts" style="color:#ef4444">-500</span></div>
+      <div class="reward-item"><div class="reward-icon">🛒</div><div class="reward-info"><h4>Xarid uchun</h4><p>5-may, 2026</p></div><span class="reward-pts" style="color:#10b981">+200</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ORDERS PAGE ========== -->
+<div class="page" id="page-orders">
+  <h2 style="font-family:Outfit;font-size:22px;font-weight:700;margin-bottom:16px">📦 Buyurtmalarim</h2>
+  <div class="order-tabs">
+    <button class="order-tab active" onclick="filterOrders('all',this)">Barchasi</button>
+    <button class="order-tab" onclick="filterOrders('processing',this)">Jarayonda</button>
+    <button class="order-tab" onclick="filterOrders('shipping',this)">Yetkazilmoqda</button>
+    <button class="order-tab" onclick="filterOrders('delivered',this)">Yetkazilgan</button>
+  </div>
+  <div id="ordersContainer"></div>
+</div>
+
+<!-- ========== PROFILE PAGE ========== -->
+<div class="page" id="page-profile">
+  <div class="profile-header">
+    <div class="profile-avatar">👤</div>
+    <h2 id="profileName">Manga Fan</h2>
+    <p>@mangafan_uz</p>
+  </div>
+  <div class="profile-stats">
+    <div class="stat-item"><div class="stat-num" id="statOrders">12</div><div class="stat-label">Buyurtmalar</div></div>
+    <div class="stat-item"><div class="stat-num" id="statPoints">1,250</div><div class="stat-label">Ballar</div></div>
+    <div class="stat-item"><div class="stat-num" id="statFavs">8</div><div class="stat-label">Sevimlilar</div></div>
+  </div>
+  <div class="menu-list">
+    <div class="menu-item" onclick="showPage('orders')"><div class="menu-icon">📦</div><h4>Buyurtmalarim</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item" onclick="showPage('loyalty')"><div class="menu-icon">🏆</div><h4>Loyalty dasturi</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">❤️</div><h4>Sevimlilar</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">📍</div><h4>Manzillarim</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">💳</div><h4>To'lov usullari</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">🔔</div><h4>Bildirishnomalar</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">⚙️</div><h4>Sozlamalar</h4><span class="menu-arrow">›</span></div>
+    <div class="menu-item"><div class="menu-icon">📞</div><h4>Yordam markazi</h4><span class="menu-arrow">›</span></div>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img class="modal-img" id="modalImg" src="" alt="">
+    <div class="modal-body">
+      <div class="stars" id="modalStars"></div>
+      <h2 id="modalTitle"></h2>
+      <p class="modal-author" id="modalAuthor"></p>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-price" id="modalPrice"></div>
+      <button class="modal-add-btn" id="modalAddBtn">🛒 Savatga qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Payment Modal -->
+<div class="payment-overlay" id="paymentModal">
+  <div class="payment-box">
+    <h2 id="payStepTitle">📍 Yetkazish manzili</h2>
+    <!-- Step 1: Address -->
+    <div id="payStep1">
+      <div class="form-group"><label>Ism</label><input class="form-input" id="payName" placeholder="Ismingiz" value="Manga Fan"></div>
+      <div class="form-group"><label>Telefon</label><input class="form-input" id="payPhone" placeholder="+998 90 123 45 67" value="+998 90 123 4567"></div>
+      <div class="form-group"><label>Shahar</label><input class="form-input" id="payCity" placeholder="Toshkent" value="Toshkent"></div>
+      <div class="form-group"><label>Manzil</label><input class="form-input" id="payAddress" placeholder="Ko'cha, uy raqami" value="Navoiy ko'chasi 10"></div>
+      <button class="pay-btn" onclick="goPayStep2()">Davom etish →</button>
+    </div>
+    <!-- Step 2: Payment -->
+    <div id="payStep2" style="display:none">
+      <div class="payment-methods">
+        <div class="pay-method selected" onclick="selectPayMethod(this,'payme')">
+          <div class="pay-icon">💳</div>
+          <div class="pay-info"><h4>Payme</h4><p>Karta orqali to'lash</p></div>
+          <div class="pay-radio"></div>
+        </div>
+        <div class="pay-method" onclick="selectPayMethod(this,'click')">
+          <div class="pay-icon">📱</div>
+          <div class="pay-info"><h4>Click</h4><p>Click ilovasi orqali</p></div>
+          <div class="pay-radio"></div>
+        </div>
+        <div class="pay-method" onclick="selectPayMethod(this,'cash')">
+          <div class="pay-icon">💵</div>
+          <div class="pay-info"><h4>Naqd pul</h4><p>Yetkazib berishda to'lash</p></div>
+          <div class="pay-radio"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:14px;background:var(--bg-card);border-radius:12px">
+        <span style="font-size:14px;color:var(--text-secondary)">Umumiy summa:</span>
+        <span id="payTotal" style="font-family:Outfit;font-size:20px;font-weight:800;color:var(--accent)">0</span>
+      </div>
+      <button class="pay-btn" id="payConfirmBtn" onclick="confirmPayment()">✅ To'lashni tasdiqlash</button>
+    </div>
+    <button style="width:100%;margin-top:10px;padding:12px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:none;color:var(--text-secondary);font-size:13px;cursor:pointer" onclick="closePayment()">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">🎉</div>
+  <h2>Buyurtma muvaffaqiyatli!</h2>
+  <p id="successMsg">Buyurtmangiz qabul qilindi.<br>Tez orada yetkazib beriladi!</p>
+  <button class="success-btn" onclick="closeSuccess()">📦 Buyurtmani ko'rish</button>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('home')"><span class="nav-icon">🏠</span>Bosh sahifa</button>
+  <button class="nav-item" onclick="showPage('catalog')"><span class="nav-icon">📚</span>Katalog</button>
+  <button class="nav-item" onclick="showPage('loyalty')"><span class="nav-icon">🏆</span>Loyalty</button>
+  <button class="nav-item" onclick="showPage('orders')"><span class="nav-icon">📦</span>Buyurtmalar</button>
+  <button class="nav-item" onclick="showPage('profile')"><span class="nav-icon">👤</span>Profil</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
